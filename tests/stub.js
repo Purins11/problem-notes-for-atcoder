@@ -69,7 +69,7 @@ class FakeEA {
   addText(x, y, text, f = {}) { const m = this.measureText(text); return this.el("text", x, y, m.width, m.height, { text, originalText: text, rawText: text, fontSize: this.style.fontSize, fontFamily: 1, textAlign: f.textAlign ?? "left", verticalAlign: f.textVerticalAlign ?? "top", containerId: null, lineHeight: 1.25, autoResize: true }); }
   getElement(id) { return this.elements[id]; }
   addToGroup(ids) { const g = "g" + Math.random().toString(36).slice(2, 9); ids.forEach((id) => this.elements[id].groupIds.push(g)); return g; }
-  async create(p) { FakeEA.made.push({ ...p, theme: this.theme, elements: Object.values(this.elements) }); return `${p.foldername}/${p.filename}.excalidraw.md`; }
+  async create(p) { FakeEA.made.push({ ...p, pen: this.style.strokeColor, theme: this.theme, elements: Object.values(this.elements) }); return `${p.foldername}/${p.filename}.excalidraw.md`; }
 }
 FakeEA.made = [];
 const orig = Module._load;

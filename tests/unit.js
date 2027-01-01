@@ -157,7 +157,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const made = FakeEA.made[0], of = (type) => made.elements.filter((e) => e.type === type); assert.equal(made.theme, "dark"); assert.equal(made.silent, true);
     assert.deepEqual([of("ellipse").length, of("arrow").length, of("arrow")[0].endArrowhead], [3, 2, null], "100頂点の入力例2は省く");
     for (const e of made.elements) if (e.containerId) assert(made.elements.find((b) => b.id === e.containerId).boundElements.some((x) => x.id === e.id));
-    await run("handwriting"); assert.match(v.editor.t, /abc1_a あ 手書き\.excalidraw/); assert.deepEqual(FakeEA.made[0].elements.map((e) => e.text), ["abc1_a あ"]);
+    await run("handwriting"); assert.match(v.editor.t, /abc1_a あ 手書き\.excalidraw/); assert.deepEqual(FakeEA.made[0].elements.map((e) => e.text), ["abc1_a あ"]); assert.equal(FakeEA.made[0].pen, "#000000"); assert.equal(FakeEA.made[0].elements[0].strokeColor, "#868e96");
     v.editor.t = "ふつう"; const k = notices.length; await q.commands["draw-figure"].callback(); assert.match(notices.slice(k).join(), /見つかりませんでした/);
     delete window.ExcalidrawAutomate;
     // 図のファイルを、前に作った問題ノートとまちがえない

@@ -1225,6 +1225,8 @@ class ProblemNotesPlugin extends obsidian.Plugin {
     ea.reset();
     ea.setTheme(activeDocument.body.classList.contains("theme-dark") ? 1 : 0);
     draw(ea);
+    // 最後に使った色や大きさが、開いたときのペンの設定になる。うすい灰色のままにしない
+    Object.assign(ea.style, { strokeColor: "#000000", backgroundColor: "transparent", strokeStyle: "solid", fontSize: 20 });
     const parent = file.parent && file.parent.path !== "/" ? `${file.parent.path}/` : "";
     const path = await ea.create({ filename: `${file.basename} ${kind}`, foldername: obsidian.normalizePath(`${parent}図`), silent: true });
     if (typeof path !== "string") throw new Error("Excalidrawで図を作れませんでした。Excalidrawを最新版にしてみてください");
