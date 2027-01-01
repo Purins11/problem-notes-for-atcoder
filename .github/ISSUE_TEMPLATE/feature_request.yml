@@ -1,0 +1,14 @@
+name: ほしい機能
+description: アイデアや要望
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: どんなときに、何に困っていますか
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: こうなるとうれしい

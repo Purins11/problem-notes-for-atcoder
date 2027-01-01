@@ -1,0 +1,27 @@
+name: 不具合の報告
+description: 動かない、表示がおかしいなど
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 問題文は貼らないでください。URLだけで大丈夫です。
+  - type: input
+    id: versions
+    attributes:
+      label: バージョン
+      description: OS、Obsidian、Python、このプラグインのバージョン
+      placeholder: Windows 11、Obsidian 1.16.2、Python 3.11.9、プラグイン 0.7.0
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 問題のURL
+      placeholder: https://atcoder.jp/contests/abc300/tasks/abc300_a
+  - type: textarea
+    id: steps
+    attributes:
+      label: やったことと、起きたこと
+      description: 出たメッセージやスクリーンショットもあると助かります
+    validations:
+      required: true

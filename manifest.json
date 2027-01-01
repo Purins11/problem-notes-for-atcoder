@@ -1,0 +1,10 @@
+{
+  "id": "problem-notes-for-atcoder",
+  "name": "Problem Notes for AtCoder",
+  "version": "0.7.0",
+  "minAppVersion": "1.7.2",
+  "description": "Turn AtCoder problems into notes, write down your thinking, and test Python solutions against the samples. Unofficial.",
+  "author": "Purins11",
+  "authorUrl": "https://github.com/Purins11",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,46 @@
+.problem-notes { display: flex; flex-direction: column; gap: 10px; }
+.problem-notes-title { font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.problem-notes-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.problem-notes-buttons button { width: 100%; min-height: 34px; white-space: normal; height: auto; }
+.problem-notes-buttons.is-wide { grid-template-columns: 1fr; }
+.problem-notes-import { display: flex; gap: 8px; }
+.problem-notes-import input { flex: 1; min-width: 0; }
+.problem-notes-summary { margin-top: 4px; font-weight: 600; }
+.problem-notes-result { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); padding: 8px 10px; }
+.problem-notes-result summary { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.problem-notes-badge { min-width: 40px; padding: 1px 6px; border-radius: var(--radius-s); text-align: center; font-size: var(--font-ui-smaller); font-weight: 700; color: #fff; }
+.problem-notes-badge.is-ok { background: #2e7d4f; }
+.problem-notes-badge.is-ng { background: #b45309; }
+.problem-notes-badge.is-wait { background: #6b7280; }
+.problem-notes-time { white-space: nowrap; margin-left: auto; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.problem-notes-label { margin: 8px 0 2px; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.problem-notes-result pre { margin: 0; padding: 6px 8px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--radius-s); background: var(--background-secondary); font-family: var(--font-monospace); font-size: var(--font-ui-smaller); user-select: text; }
+.problem-notes-buttons.is-tall button { min-height: 48px; font-weight: 600; }
+.problem-notes-snippets { width: 100%; min-width: 300px; font-family: var(--font-monospace); font-size: var(--font-ui-small); }
+.problem-notes-record { display: grid; grid-template-columns: auto 1fr 1fr 1fr; align-items: center; gap: 6px; }
+.problem-notes-record .problem-notes-label { margin: 0; }
+.problem-notes-record button { padding: 4px; }
+.problem-notes-record .is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.problem-notes-stats { max-width: 640px; margin: 0 auto; }
+.problem-notes-stats section { margin-top: 28px; }
+.problem-notes-stats h3 { margin: 0 0 8px; font-size: var(--font-ui-medium); font-weight: 600; }
+.problem-notes-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.problem-notes-tile { padding: 12px 14px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
+.problem-notes-tile .problem-notes-label { margin: 0; }
+.problem-notes-number { font-size: 28px; font-weight: 600; line-height: 1.3; }
+.problem-notes-number span { margin-left: 3px; font-size: var(--font-ui-small); font-weight: 400; color: var(--text-muted); }
+.problem-notes-calendar { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 16px); grid-auto-columns: 16px; gap: 3px; }
+.problem-notes-day { width: 16px; height: 16px; border-radius: 3px; background: var(--background-modifier-border); }
+.problem-notes-day.is-1 { background: color-mix(in srgb, var(--interactive-accent) 30%, var(--background-primary)); }
+.problem-notes-day.is-2 { background: color-mix(in srgb, var(--interactive-accent) 52%, var(--background-primary)); }
+.problem-notes-day.is-3 { background: color-mix(in srgb, var(--interactive-accent) 75%, var(--background-primary)); }
+.problem-notes-day.is-4 { background: var(--interactive-accent); }
+.problem-notes-scale { display: flex; align-items: center; gap: 3px; margin-top: 8px; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.problem-notes-scale span { margin: 0 4px; }
+.problem-notes-kinds { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.problem-notes-kinds th, .problem-notes-kinds td { padding: 6px 8px; border-bottom: 1px solid var(--background-modifier-border); text-align: right; }
+.problem-notes-kinds th:first-child { text-align: left; }
+.problem-notes-kinds thead th { color: var(--text-muted); font-size: var(--font-ui-smaller); font-weight: 400; }
+.problem-notes-kinds .is-zero { color: var(--text-faint); }
+.problem-notes-links { margin: 0; padding: 0; list-style: none; }
+.problem-notes-links li { display: flex; gap: 12px; padding: 4px 0; }
