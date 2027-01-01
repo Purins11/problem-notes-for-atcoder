@@ -132,6 +132,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.deepEqual(F("H W\nS_1\n⋮\nS_H", "2 3\n#.#\n...", "マス").rows, [["#", ".", "#"], [".", ".", "."]]); assert.equal(F("N\nS_1\n⋮\nS_N", "2\nabc\nxyz", "文字列"), null);
   assert(F("H W\nS_1\n⋮\nS_H", "2 20\n" + ".".repeat(20) + "\n" + "#".repeat(20), "").cut); assert.equal(F("N\nA_1 … A_N", "3\n1 2 3", "頂点"), null);
 
+  // かっこの添字（abc300_c の形）と、辺が0本の例（abc284_c の形）
+  const square = "H W\nC[1][1]C[1][2]…C[1][W]\nC[2][1]C[2][2]…C[2][W]\n⋮\nC[H][1]C[H][2]…C[H][W]";
+  assert.deepEqual(F(square, "2 3\n#.#\n...", "グリッド").rows, [["#", ".", "#"], [".", ".", "."]]); assert.equal(I.inputCode(square, ["2 3\n#.#\n..."]), "H, W = map(int, input().split())\nC = [input() for _ in range(H)]");
+  const uv = "N M\nu_1 v_1\nu_2 v_2\n⋮\nu_M v_M"; assert.deepEqual([F(uv, "5 0", "頂点").n, F(uv, "5 0", "頂点").edges.length], [5, 0]); assert.equal(F(uv, "5 3\n1 2\n1 3\n4 5", "頂点").edges.length, 3);
+  { const ea = new FakeEA(); I.drawFigures(ea, [{ name: "2", figure: F(uv, "5 0", "頂点") }]); assert.equal(Object.values(ea.elements).filter((e) => e.type === "ellipse" && Number.isFinite(e.x + e.y)).length, 5); }
+
   // 置き方：重ならない、交差を減らせる、何度やっても同じ
   const edges = (t) => t.split(" ").map((x) => { const [a, b] = x.split("-").map(Number); return { a, b }; });
   const gap = (p) => Math.min(...p.flatMap((a, i) => p.slice(0, i).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));

@@ -489,11 +489,12 @@ function walkInput(format, input) {
   const nonEmpty = (t) => t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const form = nonEmpty(format), data = nonEmpty(input);
   const words = (l) => l.split(/\s+/);
-  const parse = (l = "") => [...l.matchAll(/([A-Za-z]+'*)(?:_(\{[^}]*\}|(?:[A-Za-z]|\d+)))?/g)].map((m) => ({ name: m[1], sub: (m[2] || "").replace(/[{}\s]/g, "") }));
+  const parse = (l = "") => [...l.matchAll(/([A-Za-z]+'*)(?:_(\{[^}]*\}|(?:[A-Za-z]|\d+))|((?:\[[^\]]*\])+))?/g)] // A_{i,j} と A[i][j] の2通りの書き方がある
+    .map((m) => ({ name: m[1], sub: (m[2] || (m[3] || "").replace(/\]\[/g, ",")).replace(/[{}[\]\s]/g, "") }));
   const namesOf = (l) => parse(l).map((p) => p.name).join();
   const isDots = (l) => l !== undefined && /^(?:⋮|:|：|…|\.{3}|\s)+$/.test(l);
   const hasDots = (l) => /…|⋯|\.{3}/.test(l);
-  const glued = (l) => /^[A-Za-z]+_(?:\{[^}]*\}|\w)[A-Za-z]/.test(l); // S_{1,1}S_{1,2}… のように、すきまなく並ぶ
+  const glued = (l) => /^[A-Za-z]+(?:_(?:\{[^}]*\}|\w)|(?:\[[^\]]*\])+)[A-Za-z]/.test(l); // S_{1,1}S_{1,2}… のように、すきまなく並ぶ
   const env = {};
   const size = (sub = "") => {
     const m = /^(?:(\d+)|([A-Za-z]))([+-]\d+)?$/.exec(sub.split(",")[0]);
@@ -687,6 +688,10 @@ function readFigure(format, input, text) {
   }
 
   const pairs = blocks.find((b) => b.kind === "rows" && b.shape === "columns" && b.parts.length <= 3 && !/^[lr]$/i.test(b.parts[0].name));
+  // 辺が0本の例では、辺の行がない。入力形式に「u_1 v_1」と「⋮」があれば、点だけのグラフとして描く
+  if (!pairs && values.some((v) => v.cell === "0") && blocks.every((b) => b.kind === "line") && /^\s*[A-Za-z]+_1\s+[A-Za-z]+_1(?:\s+[A-Za-z]+_1)?\s*$/m.test(format) && /⋮/.test(format)) {
+    return { type: "graph", n, first: 1, edges: [], directed: false };
+  }
   if (!pairs || !pairs.body.every((c) => c.every(isInt))) return null;
   const edges = pairs.body.map(([a, b, w = ""]) => ({ a: +a, b: +b, w }));
   const ends = edges.flatMap((e) => [e.a, e.b]);
