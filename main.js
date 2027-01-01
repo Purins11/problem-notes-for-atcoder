@@ -1195,9 +1195,9 @@ class ProblemNotesPlugin extends obsidian.Plugin {
   async addHandwriting() {
     const { view } = this.requireNote();
     const path = await this.createDrawing(view.file, "手書き", (ea) => {
-      // まっ白だとノートの中で見えず、押す場所もわからないので、左上に名前だけ書いておく
-      Object.assign(ea.style, { fontSize: 16, strokeColor: "#868e96" });
-      ea.addText(0, 0, view.file.basename);
+      // まっ白だとノートの中でつぶれて、押す場所もわからないので、紙の大きさのうすい枠だけ置く
+      Object.assign(ea.style, { strokeColor: "#ced4da", roughness: 0 });
+      ea.getElement(ea.addRect(0, 0, 800, 450)).locked = true; // 描くときに、動いたり消えたりしないようにする
     });
     this.insertThinking(view, embed(path));
     new obsidian.Notice("「考察」に手書きノートを入れました");
@@ -1226,7 +1226,7 @@ class ProblemNotesPlugin extends obsidian.Plugin {
     ea.setTheme(activeDocument.body.classList.contains("theme-dark") ? 1 : 0);
     draw(ea);
     // 最後に使った色や大きさが、開いたときのペンの設定になる。うすい灰色のままにしない
-    Object.assign(ea.style, { strokeColor: "#000000", backgroundColor: "transparent", strokeStyle: "solid", fontSize: 20 });
+    Object.assign(ea.style, { strokeColor: "#000000", backgroundColor: "transparent", strokeStyle: "solid", roughness: 1, fontSize: 20 });
     const parent = file.parent && file.parent.path !== "/" ? `${file.parent.path}/` : "";
     const path = await ea.create({ filename: `${file.basename} ${kind}`, foldername: obsidian.normalizePath(`${parent}図`), silent: true });
     if (typeof path !== "string") throw new Error("Excalidrawで図を作れませんでした。Excalidrawを最新版にしてみてください");
