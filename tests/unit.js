@@ -92,6 +92,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     app5.files.delete("別の場所/まとめ.md"); app5.files.delete("atcoder/tst001_c Cat & Dog： 2＾a.md"); await get("tst001_c"); assert.equal(app5.files.size, 1, "消した人には、勝手に作り直さない");
     let child; z.blocks["problem-notes-stats"]("", z.app.workspace.getRightLeaf ? fakeEl() : {}, { addChild: (c) => { child = c; } }); child.onload(); assert(z.statsBlocks.has(child)); z.refreshStats(); child.onunload(); assert.equal(z.statsBlocks.size, 0); }
 
+  // コンテスト中：ブラウザで全部コピーした問題ページから取り込む（copied_page.html は、本物のブラウザでコピーしたもの）
+  { const html = fs.readFileSync(require("path").join(__dirname, "copied_page.html"), "utf8"), app7 = makeApp(), z = new Plugin(app7); await z.onload(); clip = "x".repeat(900);
+    const open = async (typed) => { const k = notices.length, before = asked.length; await z.commands["import-problem"].callback(); const m = Modal.last; m.onSubmit(typed ?? m.first); await wait(60); return [m, notices.slice(k).join("|"), asked.length - before]; };
+    globalThis.copiedHtml = html; let [m, said, net] = await open(); assert.equal(m.first, "https://atcoder.jp/contests/tst001/tasks/tst001_c"); assert.equal(m.fromPage, true); assert.equal(said, ""); assert.equal(net, 0, "AtCoderにはつながない");
+    const made = app7.files.get("atcoder/tst001_c Cat & Dog： 2＾a.md"); assert.equal(made.replace("1 + 2 + 3 = 6", "1+2+3=6"), text, "ふつうの取り込みと同じノートになる");
+    [m, said, net] = await open("abc999_z"); assert.equal(net, 1, "ちがう問題を入れたら、ふつうに取り込む"); assert.match(said, /Ctrl\+A|⌘A/);
+    globalThis.copiedHtml = html.replace(/href="[^"]*"/g, ""); [m] = await open("tst002_a"); assert.equal(m.first, ""); assert.equal(m.fromPage, true); assert([...app7.files.keys()].some((p) => p.startsWith("atcoder/tst002_a ")), "問題がわからなければ、入れたURLで作る");
+    globalThis.copiedHtml = "<p>ふつうの文章</p>"; [m] = await open("tst001_c"); assert.equal(m.fromPage, false); globalThis.copiedHtml = ""; }
+
   // 計算量の目安は、設定でオフにできる
   { const app4 = makeApp(), z = new Plugin(app4); await z.onload(); z.settings.complexityHints = false; clip = ""; await z.commands["import-problem"].callback(); Modal.last.onSubmit("tst001_c"); await wait(60);
     const made = [...app4.files.values()][0]; assert(!/計算量の目安/.test(made)); assert.match(made, /\n# 考察\n\n\n## 方針\n/); assert.match(text, /\n# 考察\n\n> \[!tip\] 計算量の目安\n(?:> .*\n)+\n\n## 方針\n/); assert(!/何を求める/.test(text)); }

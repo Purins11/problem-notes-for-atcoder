@@ -181,6 +181,95 @@ function readProblem(doc, url) {
   };
 }
 
+// ---------- コピーした問題ページを読む ----------
+
+const TEX_SYMBOLS = {
+  "≤": "\\leq", "≥": "\\geq", "≠": "\\neq", "<": "\\lt", ">": "\\gt", "×": "\\times", "⋅": "\\cdot", "÷": "\\div", "±": "\\pm",
+  "…": "\\ldots", "⋯": "\\cdots", "⋮": "\\vdots", "⋱": "\\ddots", "∑": "\\sum", "∏": "\\prod", "⊕": "\\oplus", "∈": "\\in", "∉": "\\notin", "⊂": "\\subset", "⊆": "\\subseteq",
+  "∪": "\\cup", "∩": "\\cap", "∅": "\\emptyset", "→": "\\to", "←": "\\leftarrow", "↔": "\\leftrightarrow", "⇒": "\\Rightarrow", "≡": "\\equiv", "∣": "\\mid", "∞": "\\infty",
+  "⌊": "\\lfloor", "⌋": "\\rfloor", "⌈": "\\lceil", "⌉": "\\rceil", "∧": "\\land", "∨": "\\lor", "¬": "\\lnot", "−": "-", "{": "\\{", "}": "\\}", "%": "\\%", "#": "\\#", "&": "\\&", "_": "\\_", "$": "\\$",
+};
+
+/** \ldots のような命令のすぐあとに文字が来るときだけ、間を空ける */
+function joinTex(a, b) { return a + (/\\[A-Za-z]+$/.test(a) && /^[A-Za-z]/.test(b) ? " " : "") + b; }
+
+/** コピーすると数式の元の書き方（TeX）は消えるので、残っている MathML から作り直す */
+function mathToTex(node) {
+  if (node.nodeType === 3) return node.data.trim();
+  if (node.nodeType !== 1) return "";
+  const kids = [...node.children];
+  const all = () => {
+    let out = "", letters = "";
+    const flush = () => { if (letters) out = joinTex(out, `\\mathrm{${letters}}`); letters = ""; };
+    for (const n of node.childNodes) {
+      // \mathrm{query} は、1文字ずつに分かれている
+      if (n.localName === "mi" && n.getAttribute("mathvariant") === "normal" && /^[A-Za-z]$/.test(n.textContent)) { letters += n.textContent; continue; }
+      flush();
+      const t = mathToTex(n);
+      // 不等号や足し算の前後だけ、読みやすいように空ける
+      if (n.localName === "mo" && out && /^(?:[=+-]|\\(?:leq|geq|neq|lt|gt|times|equiv|in|to|oplus|cdot|div|pm|mid|subset|subseteq|cup|cap|land|lor|Rightarrow))$/.test(t)) out += ` ${t} `;
+      else out = joinTex(out, t);
+    }
+    flush();
+    return out.trim();
+  };
+  const group = (n) => { const t = mathToTex(n); return t.length === 1 ? t : `{${t}}`; };
+  const base = (n) => { const t = mathToTex(n); return /^(?:\\[A-Za-z]+|\w+|[)\]|]|\\(?:mathrm|text)\{\w+\})$/.test(t) ? t : `{${t}}`; };
+  switch (node.localName) {
+    case "annotation": case "annotation-xml": return "";
+    case "mn": return node.textContent.trim();
+    case "mtext": { const t = node.textContent.replace(/\u00a0/g, " "); return t.trim() ? `\\text{${t}}` : "\\ "; }
+    case "mi": case "mo": {
+      const t = node.textContent.replace(/[\u2061-\u2064\u200b]/g, "").trim();
+      if (TEX_SYMBOLS[t]) return TEX_SYMBOLS[t];
+      if (/^(?:max|min|gcd|log|ln|lim|sin|cos|tan|exp|det)$/.test(t)) return `\\${t}`;
+      return /^[A-Za-z]{2,}$/.test(t) ? `\\mathrm{${t}}` : t;
+    }
+    case "msub": case "munder": return `${base(kids[0])}_${group(kids[1])}`;
+    case "msup": return `${base(kids[0])}^${group(kids[1])}`;
+    case "mover": return /^[¯‾ˉ―]$/.test(kids[1].textContent.trim()) ? `\\overline{${mathToTex(kids[0])}}` : `${base(kids[0])}^${group(kids[1])}`;
+    case "msubsup": case "munderover": return `${base(kids[0])}_${group(kids[1])}^${group(kids[2])}`;
+    case "mfrac": return node.getAttribute("linethickness") === "0px" ? `{${mathToTex(kids[0])} \\atop ${mathToTex(kids[1])}}` : `\\frac{${mathToTex(kids[0])}}{${mathToTex(kids[1])}}`;
+    case "msqrt": return `\\sqrt{${all()}}`;
+    case "mroot": return `\\sqrt[${mathToTex(kids[1])}]{${mathToTex(kids[0])}}`;
+    case "mspace": return parseFloat(node.getAttribute("width")) > 0.2 ? "\\ " : "";
+    case "mtable": return `\\begin{matrix} ${kids.map((r) => [...r.children].map(mathToTex).join(" & ")).join(" \\\\ ")} \\end{matrix}`;
+    default: return all();
+  }
+}
+
+/** ブラウザで全部コピーした問題ページ。返り値：{ doc, target }。問題ページでなければ null */
+function readCopiedPage(html) {
+  if (!html || !html.includes("task-statement")) return null;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  if (!doc.querySelector("#task-statement")) return null;
+  for (const k of doc.querySelectorAll(".katex")) {
+    const tex = k.querySelector("annotation")?.textContent ?? (k.querySelector("math") ? mathToTex(k.querySelector("math")) : k.textContent);
+    k.replaceWith(doc.createTextNode(tex));
+  }
+  const texts = doc.createTreeWalker(doc.body, 4);
+  while (texts.nextNode()) texts.currentNode.data = texts.currentNode.data.replace(/\u00a0/g, " ");
+  // どの問題かは、ページの中のリンク（提出・解説・言語の切りかえ）からわかる
+  let target = null;
+  for (const a of doc.querySelectorAll("a[href]")) {
+    const m = /\/contests\/([\w-]+)\/(?:submit\?taskScreenName=([\w-]+)|tasks\/([\w-]+)(?:\/editorial|\?lang=\w+))/.exec(a.getAttribute("href"));
+    if (m) { target = { contest: m[1], task: m[2] || m[3] }; break; }
+  }
+  return { doc, target };
+}
+
+/** クリップボードのHTML。取れなければ空 */
+async function readClipboardHtml() {
+  try {
+    const html = require("electron").clipboard?.readHTML?.();
+    if (html) return html;
+  } catch { /* 下の方法で読む */ }
+  try {
+    for (const item of await navigator.clipboard.read()) if (item.types.includes("text/html")) return await (await item.getType("text/html")).text();
+  } catch { /* 読めないときは、URLを入れてもらう */ }
+  return "";
+}
+
 // ---------- 問題ノートを作る ----------
 
 /** ファイル名に使えない文字は、よく似た全角文字にする */
@@ -1071,16 +1160,21 @@ class ProblemNotesPlugin extends obsidian.Plugin {
 
   async askProblem(mode) {
     const copied = await navigator.clipboard.readText().catch(() => "");
-    const first = copied.length < 300 && parseProblemInput(copied) ? copied.trim() : "";
-    const run = mode === "blank" ? (input) => this.createBlankNote(input) : (input) => this.importProblem(input);
-    new ProblemModal(this.app, mode, first, (input) => this.attempt(() => run(input))).open();
+    const page = mode === "import" ? readCopiedPage(await readClipboardHtml()) : null;
+    const first = page?.target ? pageUrl(page.target, "task") : copied.length < 300 && parseProblemInput(copied) ? copied.trim() : "";
+    const run = mode === "blank" ? (input) => this.createBlankNote(input) : (input) => this.importProblem(input, page);
+    new ProblemModal(this.app, mode, first, Boolean(page), (input) => this.attempt(() => run(input))).open();
   }
 
-  /** ログインなしで見られる問題ページを、1ページだけ読む */
-  async importProblem(input) {
+  /** コピーしたページがあればそこから、なければ、ログインなしで見られる問題ページを1ページだけ読む */
+  async importProblem(input, page = null) {
     const target = requireTarget(input);
     // もうノートがあれば、AtCoderにはつながずにそれを開く
     if (await this.openExisting(target.task)) return;
+    if (page && (!page.target || page.target.task === target.task)) {
+      await this.createNote(readProblem(page.doc, pageUrl(target, "task")));
+      return;
+    }
     if (this.importing) throw new Error("いま別の問題を取り込んでいます");
     this.importing = true;
     try {
@@ -1089,7 +1183,7 @@ class ProblemNotesPlugin extends obsidian.Plugin {
       if (!res) throw new Error("AtCoderにつながりませんでした。ネットの接続を確かめてください");
       const problem = res.status === 200 ? readProblem(new DOMParser().parseFromString(res.text, "text/html"), url) : null;
       if (!problem) {
-        throw new Error(`${target.task} を読めませんでした（${res.status}）。URLを確かめてください。\nログインが必要なページは取り込めません。「問題文を自分で貼るノートを作る」なら使えます`);
+        throw new Error(`${target.task} を読めませんでした（${res.status}）。コンテスト中など、ログインが必要なページかもしれません。\nブラウザで問題ページを開いて、全部選んで（${obsidian.Platform.isMacOS ? "⌘A" : "Ctrl+A"}）コピー（${obsidian.Platform.isMacOS ? "⌘C" : "Ctrl+C"}）してから、もう一度「問題を取り込む」を押してください`);
       }
       await this.createNote(problem);
     } finally {
@@ -1528,7 +1622,7 @@ class StatsBlock extends obsidian.MarkdownRenderChild {
 }
 
 class ProblemModal extends obsidian.Modal {
-  constructor(app, mode, first, onSubmit) { super(app); this.mode = mode; this.first = first; this.onSubmit = onSubmit; }
+  constructor(app, mode, first, fromPage, onSubmit) { super(app); this.mode = mode; this.first = first; this.fromPage = fromPage; this.onSubmit = onSubmit; }
 
   onOpen() {
     this.titleEl.setText(this.mode === "blank" ? "問題文を自分で貼るノートを作る" : "問題を取り込む");
@@ -1543,6 +1637,11 @@ class ProblemModal extends obsidian.Modal {
       this.close();
       this.onSubmit(input.value);
     });
+    if (this.mode === "import") {
+      this.contentEl.createDiv({ cls: "problem-notes-label", text: this.fromPage
+        ? `コピーした問題ページから作ります${this.first ? "" : "。問題のURLも入れてください"}`
+        : "コンテスト中の問題は、ブラウザで問題ページを全部選んでコピーしてから開くと取り込めます" });
+    }
     input.focus();
     input.select();
   }
@@ -1581,5 +1680,5 @@ class ProblemNotesSettings extends obsidian.PluginSettingTab {
 }
 
 module.exports = ProblemNotesPlugin;
-module.exports.internals = { pythonEnter, pythonBackspace, findTask, parseProblemInput, readProblem, findPythonBlocks, pickBlock, pageUrl,
+module.exports.internals = { pythonEnter, pythonBackspace, findTask, parseProblemInput, readProblem, mathToTex, readCopiedPage, findPythonBlocks, pickBlock, pageUrl,
   noteName, buildNote, readLimits, complexityHints, readSamples, sameOutput, readableError, findPython, readFormat, readFigure, readFigures, layoutGraph, crowding, drawFigures, inputCode, addInputCode, readSnippets, expandSnippet, applyResult, problemKind, summarize, StatsBlock, ProblemPanel, ProblemModal };

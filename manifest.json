@@ -1,7 +1,7 @@
 {
   "id": "problem-notes-for-atcoder",
   "name": "Problem Notes for AtCoder",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "minAppVersion": "1.7.2",
   "description": "Turn AtCoder problems into notes, write down your thinking, and test Python solutions against the samples. Unofficial.",
   "author": "Purins11",

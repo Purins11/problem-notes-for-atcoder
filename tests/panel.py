@@ -24,7 +24,7 @@ window.ExcalidrawAutomate={{getAPI(){{}}}};
 new ProblemPanel(document.body.appendChild(Object.assign(document.createElement("div"),{{className:"p",style:"position:absolute;left:320px;top:560px;background:var(--background-primary)"}})),{{currentNote:()=>null,isSplit:()=>false}}).render();
 go("a",[{{name:"1",status:"AC",ms:64,input:"20\\n",output:"5\\n",actual:"5\\n"}},{{name:"2",status:"AC",ms:61,input:"400\\n",output:"24\\n",actual:"24\\n"}}]);
 go("b",[{{name:"1",status:"AC",ms:64,input:"20\\n",output:"5\\n",actual:"5\\n"}},{{name:"2",status:"WA",ms:2310,input:"400\\n",output:"24\\n",actual:"23\\n"}},{{name:"3",status:"RE",ms:70,input:"1\\n",output:"1\\n",actual:"",error:"Traceback (most recent call last):\\n  コードの4行目, in <module>\\n    print(n // 0)\\nZeroDivisionError: integer division or modulo by zero"}}]);
-new ProblemModal(null,"import","",()=>{{}}).onOpen();
+new ProblemModal(null,"import","",false,()=>{{}}).onOpen();
 </script>''')
       await pg.screenshot(path=f'/tmp/panel_{m}.png'); await pg.close()
     for m,v in VARS.items():

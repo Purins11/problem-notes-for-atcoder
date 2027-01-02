@@ -73,6 +73,6 @@ class FakeEA {
 }
 FakeEA.made = [];
 const orig = Module._load;
-Module._load = function (n, ...r) { if (n.startsWith("@codemirror/")) return orig.call(this, require.resolve(n), ...r); if (n === "electron") return { shell: { openExternal: async (u) => { opened.push(u); } } }; return n === "obsidian" ? obsidian : orig.call(this, n, ...r); };
+Module._load = function (n, ...r) { if (n.startsWith("@codemirror/")) return orig.call(this, require.resolve(n), ...r); if (n === "electron") return { clipboard: { readHTML: () => globalThis.copiedHtml || "" }, shell: { openExternal: async (u) => { opened.push(u); } } }; return n === "obsidian" ? obsidian : orig.call(this, n, ...r); };
 module.exports = { fakeEl, FakeEA, Modal, asked, notices, makeApp, MarkdownView, opened, setOffline: (v) => (offline = v), Plugin: require("../main.js") };
 globalThis.activeDocument = { body: { classList: { contains: () => true } } };
